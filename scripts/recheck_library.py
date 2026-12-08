@@ -189,6 +189,27 @@ JANITZA_ADDR = ("Addressing (confirmed for the base): the UMG 512 manual's query
                 "address 0x4A38 (= 19000), so the listed addresses are wire addresses: ALC = 40001 + address. The 190xx "
                 "measured-value list itself comes from Janitza's separate Modbus address list.")
 
+DOCS.update({
+    "ri-d150-g-c": [("Rayleigh RI-D150 operating instructions and Modbus list (OP3069-V01)", "https://www.rayleigh.com/media/uploads/RI-D150_Operating_Instructions_OP3069-V01_13_12_23.pdf")],
+    "rayleigh-ri-d461r-dual": [("METSEEMD461R Modbus register list (MOD013-SE V01, Schneider FAQ000236097)", "https://www.se.com/nz/en/faqs/FAQ000236097")],
+    "rayleigh-ri-d380": [("Rayleigh RI-D380 operating instructions and Modbus register (OP1006-V02)", "https://www.rayleigh.com/media/uploads/RI-D380_Operating_Instructions_and_Modbus_Register_OP1006-V02.pdf")],
+    "rayleigh-ri-d480": [("Rayleigh RI-D480 Modbus registers (RI-D480-C-COMM-V01)", "https://www.rayleigh.com/media/uploads/RI-D480-C-COMM-V01.pdf")],
+    "schneider-cm4000-monitor": [("CM4000 register list 15.020 (Schneider FAQ FA235208)", "https://www.se.com/au/en/faqs/FA235208/")],
+})
+
+# RI-D150: printed register for each corrected point (doc rows 30064-30068 are the DG energies)
+D150_FIX = {"Max Demand Active Power": 30070, "Max Demand Reactive Power": 30072, "Max Demand Apparent Power": 30074,
+            "Total Import Active Energy": 30088, "Total Export Active Energy": 30090,
+            "Total Import Reactive Energy": 30104, "Total Export Reactive Energy": 30106}
+D461R_SETUP = ("Register list confirmed (Dec 2026) against the METSEEMD461R Modbus register list MOD013-SE V01 attached to "
+               "Schneider FAQ000236097: identical to the RI-D460 layout (CT2 block 30016-30072 first, CT1 block 30074-30130).")
+CM4000_SCALE = ("Scaling: integer values use scale groups read from the meter: Scale A (phase amps) register 3209, B (neutral amps) "
+                "3210, D (3-phase volts) 3212, F (power) 3214 - each a power of 10 (ALC 43210, 43211, 43213, 43215). Read them once at "
+                "commissioning and set mult = 10^value on the matching points.")
+CM4000_ENERGY = ("Energy: Mod10 format, 4 registers each 0..9999 (Wh / VArh); the register list states 'first register is least "
+                 "significant': E = R4*1e12 + R3*1e8 + R2*1e4 + R1. Real In 1700, Reactive In 1704, Real Out 1708, Reactive Out 1712, "
+                 "Real total 1716, Reactive total 1720, Apparent 1724. Mapped as 4 UINT points with mult to kWh; sum in ALC logic.")
+
 
 def rebuild(p: dict) -> None:
     cp = CanonicalPoint(p["table"], p["offset"], p["dtype"], p["bit"])
@@ -371,6 +392,39 @@ def main() -> None:
     counts["edmi-atlas-via-sbs-modbus-duo"] = checked(devs["edmi-atlas-via-sbs-modbus-duo"], "the SBS Modbus Duo quick start guide Rev 3")
     counts["aermec-pco5-bms"] = checked(devs["aermec-pco5-bms"], "the Aermec BMS pCO5 protocol 5806600_00")
     set_setup(devs["janitza-umg-509-pro-512-pro"], "Addressing", JANITZA_ADDR)
+
+    # ---- tier 3 (inferred points), batch 1
+    d = devs["ri-d150-g-c"]
+    for p in d["points"]:
+        reg = D150_FIX.get(p["name"])
+        if reg is not None and p["offset"] != reg - 30000:
+            p["offset"] = reg - 30000
+            rebuild(p)
+        if p["confidence"] == "inferred":
+            hx = f"0x{p['offset']:02X}"
+            p["notes"] = f"Printed {30000 + p['offset']} / {hx}; float, 2 regs." + (
+                " The doc prints all three MAINS rows as 'Total Net kVAh (MAINS)'; order follows the DG rows (kWh, kVArh, kVAh)."
+                if p["offset"] in (58, 60, 62) else "") + (" Corrected Dec 2026 (was 6-14 registers low)." if p["name"] in D150_FIX else "")
+    counts[d["id"]] = confirm(d, "the Rayleigh RI-D150 Modbus register list OP3069-V01",
+                              only={p["name"] for p in d["points"] if p["confidence"] == "inferred"})
+
+    d = devs["rayleigh-ri-d461r-dual"]
+    for p in d["points"]:
+        p["notes"] = p["notes"].replace("RI-D460 map (RI-D460-C-COMM-V01). Confirm against the METSEEMD461R register PDF before relying on it.",
+                                        "Matches METSEEMD461R list MOD013-SE V01.")
+    d["setup"] = [D461R_SETUP if x.startswith(("NOT VERIFIED", "Register list confirmed")) else x for x in d["setup"]]
+    counts[d["id"]] = confirm(d, "the METSEEMD461R Modbus register list MOD013-SE V01")
+
+    for i, doc in (("rayleigh-ri-d380", "the Rayleigh RI-D380 Modbus register OP1006-V02"),
+                   ("rayleigh-ri-d480", "the Rayleigh RI-D480-C-COMM-V01 register list")):
+        d = devs[i]
+        counts[i] = confirm(d, doc, only={p["name"] for p in d["points"] if p["confidence"] == "inferred"})
+
+    d = devs["schneider-cm4000-monitor"]
+    counts[d["id"]] = confirm(d, "the CM4000 register list 15.020",
+                              only={p["name"] for p in d["points"] if "energy" in p["name"].lower()})
+    set_setup(d, "Scaling", CM4000_SCALE)
+    set_setup(d, "Energy", CM4000_ENERGY)
 
     for i in DOCS:
         add_docs(devs[i])

@@ -54,3 +54,32 @@ Not yet: V02, V03, V06, V08–V13 (these need variant data or live values; V12 a
 3. Meter template (O7) and project locale settings (O10: 50 Hz, 230/400 V defaults are hard-coded now).
 4. CI and a Docker image for the Python backend if it is to be hosted.
 5. Pilot with 2–3 technicians. Collect the entry-mode column order (O8) and controller hardware (O1).
+
+## Library recheck progress (Dec 2026)
+
+`scripts/recheck_library.py` holds every recheck rule; it is idempotent. Run it from the repo root after
+`curate_library.py`, then rebuild with `python -m pointforge.library.build` (from `backend/`).
+
+Confidence counts now: vendor_doc 4717, confirm_offset 875, inferred 155, site_sheet 73 (5,820 points).
+
+- **Tier 1 (site_sheet points): done.** Still open, with no manufacturer document available: ABB ACH580/ACS580, Zener
+  MSC-3 (both maps), Altivar 61, Siemens WZU-485D, VLT 6000 (7 points).
+- **Tier 2 (confirm_offset points): done.** Devices where the numbers and names match but the document never says whether
+  it counts from 0 or 1 keep confirm_offset plus a "checked" evidence line. Blocked: Phoenix EMpro, Onicon, Socomec,
+  Bacharach, Intesis MH, Fujitsu. Only on manual-sharing sites: York, E3Point, Drager, Dwyer GSTC, WZU, some Rayleigh
+  models, Daikin EWAD, Systemair, Infinitum.
+- **Tier 3 (inferred points): in progress, batch 1 done.**
+  - Confirmed: RI-D150 (7 points moved to the right registers), RI-D461R (all 61, against Schneider's METSEEMD461R
+    list), RI-D380/D480 (3 each), CM4000 energy (12) plus its scale-group registers.
+  - Next to check:
+    - Janitza 190xx list (needs the UMG 512 Modbus address list).
+    - Schneider PM2100 (8) and PM8000 (3): register lists are on download.se.com, which the user declined to add.
+    - Eastron SDM72D-M config (6): manual on docs.vekto.nl, also declined.
+    - Siemens PAC4200 float energy units (7).
+    - Socomec E23/E24, P44 and Digiware (behind Cloudflare).
+    - RI-D440R: no own list exists; it stays inferred.
+  - Inferred on purpose (leave as is):
+    - 64-bit low halves on ABB B23 and PowerTag.
+    - iC7 example mappings.
+    - Vaisala error bits taken from the GMW90.
+    - PM700 scale factors, Toshiba FA04, ZA i25.
