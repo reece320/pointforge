@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PointForge · Modbus to WebCTRL point schedules</title>
+<meta name="description" content="PointForge turns Modbus register maps into ALC WebCTRL network point schedules, ready to type into EIKON, and checks them on site.">
+<meta name="theme-color" content="#171513">
+<link rel="icon" type="image/png" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./src/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="bar">
+  <a class="brand" href="#top" aria-label="PointForge, top of page"><img src="./icons/icon-192.png" alt="" width="28" height="28">PointForge</a>
+  <nav class="anchors" aria-label="Sections">
+    <a href="#problems">Where jobs go wrong</a>
+    <a href="#flow">On site</a>
+    <a href="#library">Library</a>
+    <a href="#trust">Engineering</a>
+    <a href="#install">Install</a>
+  </nav>
+  <a class="btn primary" href="./app/">Open the app</a>
+</header>
+
+<main id="main">
+
+<!-- ============ HERO ============ -->
+<section class="hero band" id="top">
+  <div class="hero-copy">
+    <h1><span>Datasheet in.</span> <span>WebCTRL addresses out.</span> <span>No off-by-one.</span></h1>
+    <p class="lede">PointForge turns Modbus register maps into ALC network point schedules: the address, ref name and display name for every microblock, ready to type into EIKON. Then it helps you prove them on site.</p>
+    <div class="ctas">
+      <a class="btn primary lg" href="./app/">Open the app</a>
+      <a class="btn lg" href="#flow">How it works</a>
+    </div>
+    <p class="fine">Free for our team · works offline · {{devices}} devices already in the library</p>
+  </div>
+
+  <figure class="forge" aria-labelledby="forge-cap">
+    <figcaption id="forge-cap" class="forge-head">
+      <span>One point, from document to EIKON</span>
+      <span class="tabs" role="tablist" aria-label="Example device" id="forge-tabs"></span>
+    </figcaption>
+    <ol class="stages" id="forge-stages" aria-live="polite">
+      <li><span class="k">The document says</span><span class="v" data-s="doc"></span></li>
+      <li><span class="k">Numbering convention</span><span class="v" data-s="conv"></span></li>
+      <li><span class="k">Register on the wire</span><span class="v" data-s="wire"></span></li>
+      <li class="out"><span class="k">ALC address</span><span class="v addr" data-s="addr"></span></li>
+    </ol>
+    <div class="forge-foot">
+      <div class="names"><span><b>Ref</b> <code data-s="ref"></code></span><span><b>Display</b> <span data-s="disp"></span></span></div>
+      <div class="note" data-s="note"></div>
+    </div>
+    <details class="own" id="own">
+      <summary>Try your own register</summary>
+      <div class="own-grid">
+        <label>As printed<input id="o-raw" type="text" value="40105" autocomplete="off" spellcheck="false"></label>
+        <label>Convention<select id="o-style"></select></label>
+        <label>Table<select id="o-table">
+          <option value="holding_register">Holding (FC03)</option><option value="input_register">Input (FC04)</option>
+          <option value="coil">Coil (FC01)</option><option value="discrete_input">Discrete input (FC02)</option></select></label>
+        <label>Data type<select id="o-dtype">
+          <option value="uint16">Unsigned 16</option><option value="int16">Signed 16</option><option value="uint32">Unsigned 32</option>
+          <option value="int32">Signed 32</option><option value="float32">Float 32</option><option value="coil">Coil</option><option value="discrete">Discrete</option></select></label>
+        <label>Unit ID<input id="o-unit" type="number" min="0" max="255" value="1" inputmode="numeric"></label>
+      </div>
+      <output class="own-out" id="o-out"></output>
+    </details>
+  </figure>
+</section>
+
+<!-- ============ PROBLEMS ============ -->
+<section class="band" id="problems">
+  <div class="head">
+    <h2>Four ways a Modbus job goes wrong, and what PointForge does about each</h2>
+    <p>Most bad points on a Modbus network come from one of these four. None of them is a skill problem. Each is the same mistake made again by hand, on a different job.</p>
+  </div>
+  <div class="defects">
+    <article class="defect">
+      <header><span class="sym">Reads the wrong value</span><h3>Register 104, or address 104?</h3></header>
+      <p>Datasheets mix 1-based register numbers, 0-based offsets, hex addresses and drive parameter numbers, sometimes in the same document. Get it wrong and every point on the device is one register out.</p>
+      <p class="fix"><b>PointForge</b> works out the document's numbering from its own examples and tables, shows its reasoning, and asks you one plain question when the document doesn't settle it.</p>
+    </article>
+    <article class="defect">
+      <header><span class="sym">Reads 770,048,000 kWh</span><h3>32-bit words the wrong way round</h3></header>
+      <p>Floats and 32-bit counters span two registers, and makers disagree on which comes first. In WebCTRL the order is one driver-wide setting, so two meters that disagree can't share a port.</p>
+      <p class="fix"><b>PointForge</b> records each device's word order and flags a port with mixed orders before you leave the office. {{wo_known}} library devices have it recorded.</p>
+    </article>
+    <article class="defect">
+      <header><span class="sym">Reads 2305 V</span><h3>Scaling left in the datasheet</h3></header>
+      <p>Values come as tenths, hundredths or a fixed multiplier. The value is right on the wire and wrong on the graphic, and someone finds it months later.</p>
+      <p class="fix"><b>PointForge</b> puts a logic note on every scaled point ("Divide by 10") next to the address you type, and checks the value against what you expect during commissioning.</p>
+    </article>
+    <article class="defect">
+      <header><span class="sym">Reads nothing</span><h3>Forty points typed by hand in a plant room</h3></header>
+      <p>Every address, ref name and display name is typed into EIKON from a printout. One slipped digit or a duplicate ref name and the point is dead or overwrites another.</p>
+      <p class="fix"><b>PointForge</b> gives you one card per microblock with copy keys (C address, R ref, D display), checks names against the 40-character rule, and refuses duplicates.</p>
+    </article>
+  </div>
+</section>
+
+<!-- ============ FLOW ============ -->
+<section class="band alt" id="flow">
+  <div class="head">
+    <h2>On site, in five steps</h2>
+    <p>The same five steps as the app. Built so a VSD from the library goes from new job to a checked schedule in under two minutes.</p>
+  </div>
+  <ol class="flow">
+    <li>
+      <h3><span class="n">1</span>Site and ports</h3>
+      <p>Name the job, add each controller and its RS-485 or IP ports.</p>
+      <p class="checks"><b>Checks</b> unit IDs in range for the port, no repeated unit IDs, TCP device limits.</p>
+    </li>
+    <li>
+      <h3><span class="n">2</span>Devices and points</h3>
+      <p>Search the library, pick the device, give it a tag and unit ID. Clone CHWP 1–4 in one go with unit IDs counting up.</p>
+      <p class="checks"><b>Checks</b> the company VSD template picks the standard 13 points; spares are added automatically.</p>
+    </li>
+    <li>
+      <h3><span class="n">3</span>Pre-flight</h3>
+      <p>Review the schedule before you touch EIKON. Errors block export unless you record why you're overriding.</p>
+      <p class="checks"><b>Checks</b> {{rules}} validation rules: overlapping 32-bit points, writable points mapped as inputs, word-order conflicts, 800-point controller limit, placeholders left in.</p>
+    </li>
+    <li>
+      <h3><span class="n">4</span>Enter in EIKON</h3>
+      <p>One card per microblock, program first. Copy, paste, press N for the next. Tick off what's entered.</p>
+      <p class="checks"><b>Gives you</b> address, ref name, display name and logic note in the order EIKON asks for them.</p>
+    </li>
+    <li>
+      <h3><span class="n">5</span>Commission</h3>
+      <p>Check the probe points first: values you can predict, like mains frequency or line voltage. If they read right, the whole device's numbering and word order are right.</p>
+      <p class="checks"><b>Then</b> save the as-built schedule. Verified points go back to the library for everyone.</p>
+    </li>
+  </ol>
+</section>
+
+<!-- ============ DIAGNOSE ============ -->
+<section class="band diag" id="diagnose">
+  <div class="head">
+    <h2>When a value looks wrong, it tells you why</h2>
+    <p>Enter what WebCTRL shows and what the device display says. PointForge tests the usual causes (swapped words, scaling, one register out, the wrong table) and tells you which one fits, and whether it affects the whole device.</p>
+  </div>
+  <div class="diag-box">
+    <form class="diag-in" id="diag-form">
+      <div class="presets" role="group" aria-label="Examples">
+        <button type="button" data-p="770048000|11750|uint32|">Swapped words</button>
+        <button type="button" data-p="2305|230.5|uint16|">Scaling</button>
+        <button type="button" data-p="235|50|uint16|">One register out</button>
+        <button type="button" data-p="||uint16|Illegal data address (exception 2)">Wrong table</button>
+      </div>
+      <label>WebCTRL shows (raw)<input id="d-obs" type="text" inputmode="decimal" value="770048000"></label>
+      <label>Device display says<input id="d-exp" type="text" inputmode="decimal" value="11750"></label>
+      <label>Data type<select id="d-type"><option value="uint32">Unsigned 32</option><option value="float32">Float 32</option><option value="int32">Signed 32</option><option value="uint16">Unsigned 16</option><option value="int16">Signed 16</option></select></label>
+      <label>Error text, if any<input id="d-err" type="text" placeholder="e.g. exception 2"></label>
+    </form>
+    <div class="diag-out" id="diag-out" aria-live="polite"></div>
+  </div>
+</section>
+
+<!-- ============ LIBRARY ============ -->
+<section class="band alt" id="library">
+  <div class="head">
+    <h2>{{devices}} devices already done, and honest about how sure we are</h2>
+    <p>The library starts from the company's own Modbus documentation: validated, with known errors corrected. That's {{points}} points from {{makers}} manufacturers. Every point carries a status, so you know what has been proven on a real site and what hasn't yet.</p>
+  </div>
+  <div class="lib">
+    <div class="ladder" aria-label="Point status">
+      <div class="rung"><span class="num">{{s_draft}}</span><span class="lbl"><b>Draft</b>From the documentation, checked by rule. Confirm with a probe point on site.</span></div>
+      <div class="rung"><span class="num">{{s_reviewed}}</span><span class="lbl"><b>Reviewed</b>From company site sheets that have been reviewed.</span></div>
+      <div class="rung top"><span class="num">{{s_fv}}</span><span class="lbl"><b>Field verified</b>Read correctly on a live site. This number grows every time a technician presses "Reads right".</span></div>
+      <p class="tiny">{{blocked}} points are blocked: the documentation was wrong in a way that can't be corrected safely without a site check.</p>
+    </div>
+    <div class="cats">
+      <h3>By type</h3>
+      <div id="cat-bars" class="bars"></div>
+      <p class="makers">{{maker_list}} and more.</p>
+      <p class="fix"><b>Not in the library?</b> Upload the register map, or paste its table. The app reads the numbering, builds and checks the addresses, and shows you the exceptions first.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TRUST ============ -->
+<section class="band" id="trust">
+  <div class="head">
+    <h2>Engineering you can audit</h2>
+    <p>For the controls lead who has to sign off what goes on site: nothing here is a black box.</p>
+  </div>
+  <div class="trust">
+    <div><h3>One address grammar</h3><p>Every address is built from the same four facts: table, register, data type, bit. The grammar comes from one configuration file, not hand-written strings.</p></div>
+    <div><h3>Every address reads back</h3><p>Each address is parsed back and must give the same point. All {{points}} library points pass on every transport.</p></div>
+    <div><h3>Same answer everywhere</h3><p>The rules run in Python and in the browser. Both are tested against the same {{parity}} cases on every change, so the offline app can't drift.</p></div>
+    <div><h3>Library changes are reviewed</h3><p>Site findings come back as an updates file. A lead commits it to the repository, every change is recorded, and the next build reaches everyone.</p></div>
+  </div>
+  <p class="repo">Source, scope and validation documents: <a href="https://github.com/reece320/pointforge">github.com/reece320/pointforge</a></p>
+</section>
+
+<!-- ============ INSTALL ============ -->
+<section class="band night" id="install">
+  <div class="head">
+    <h2>Works in the plant room, with no signal</h2>
+    <p>Open it once with signal and install it. After that, the library, your jobs, the schedule exports and the address tools all work offline. Jobs are saved on the device as you go.</p>
+  </div>
+  <div class="installs">
+    <div><h3>Android, Chrome, Edge</h3><p>Open the app, then menu → <b>Install app</b>.</p></div>
+    <div><h3>iPhone, iPad</h3><p>Open the app in Safari, then Share → <b>Add to Home Screen</b>.</p></div>
+    <div><h3>Laptop</h3><p>Chrome or Edge: the install icon at the right of the address bar.</p></div>
+  </div>
+  <div class="ctas"><a class="btn primary lg" href="./app/">Open the app</a></div>
+</section>
+
+</main>
+
+<footer class="titleblock" aria-label="Document information">
+  <div><span>Project</span><b>PointForge</b></div>
+  <div><span>Purpose</span><b>Modbus to ALC WebCTRL point schedules</b></div>
+  <div><span>Library</span><b>{{devices}} devices · {{points}} points</b></div>
+  <div><span>Built</span><b>{{built}}</b></div>
+  <div><span>Source</span><b><a href="https://github.com/reece320/pointforge">GitHub</a></b></div>
+</footer>
+
+<script type="module" src="./src/main.ts"></script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "name": "pointforge-site",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "summary": "node scripts/summary.mjs",
+    "dev": "npm run summary && vite",
+    "build": "npm run summary && tsc --noEmit && vite build",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "js-yaml": "^4.1.0",
+    "typescript": "^5.6.3",
+    "vite": "^5.4.11"
+  }
+}

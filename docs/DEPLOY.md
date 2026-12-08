@@ -1,6 +1,6 @@
 # Deploying PointForge
 
-The app is a static, installable web app hosted on GitHub Pages: **https://reece320.github.io/pointforge/**
+The website is at **https://reece320.github.io/pointforge/** and the app at **https://reece320.github.io/pointforge/app/**. Both are static, hosted on GitHub Pages; the app installs and works offline.
 
 Every push to `main` runs the tests, rebuilds the device library and, if everything passes, publishes the app. Pull requests run the tests only. It's free.
 

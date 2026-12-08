@@ -43,7 +43,9 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: frontend/package-lock.json
+          cache-dependency-path: |
+            frontend/package-lock.json
+            site/package-lock.json
       - name: App tests and build
         working-directory: frontend
         run: |
@@ -51,9 +53,21 @@ jobs:
           npx vitest run
           npm run build
 
+      - name: Website build
+        working-directory: site
+        run: |
+          npm ci
+          npm run build
+
+      - name: Assemble the site (website at the root, app in /app/)
+        run: |
+          mkdir -p public
+          cp -r site/dist/. public/
+          cp -r frontend/dist public/app
+
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: frontend/dist
+          path: public
 
   deploy:
     # Publishes to GitHub Pages from main only; pull requests just run the tests.

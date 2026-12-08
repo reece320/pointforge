@@ -7,3 +7,5 @@ __pycache__/
 .venv/
 *.tsbuildinfo
 .DS_Store
+site/src/summary.json
+/public/
