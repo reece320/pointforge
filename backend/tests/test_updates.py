@@ -1,6 +1,6 @@
 import json
 
-from pointforge.library.seed import apply_updates
+from pointforge.library.build import apply_updates
 
 
 def test_updates_file_adds_device_and_verifies_point(tmp_path):

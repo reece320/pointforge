@@ -49,13 +49,13 @@ export default function Library({ deviceId }: { deviceId?: string }) {
 
   return <>
     <h1>Device library</h1>
-    <p className="mut">Company Modbus documentation, validated and corrected, plus devices added by technicians. Search by make, model or type.</p>
+    <p className="mut">Modbus devices ready to schedule, plus devices added by technicians. Search by make, model or type.</p>
     <div className="panel">
       <div className="row">
         <label className="f" style={{ flex: '2 1 260px' }}>Search<input type="search" autoFocus value={q} placeholder="ACH550, PM5300, energy valve…" onChange={e => setQ(e.target.value)} /></label>
         <label className="f" style={{ flex: '1 1 160px' }}>Type<select value={cat} onChange={e => setCat(e.target.value)}><option value="">All types</option>{cats.map(c => <option key={c}>{c}</option>)}</select></label>
         <label className="f" style={{ flex: '1 1 160px' }}>Status<select value={st} onChange={e => setSt(e.target.value)}>
-          <option value="">Any</option><option value="field_verified">Has field-verified points</option><option value="reviewed">Reviewed site sheets</option><option value="custom">Added by techs</option></select></label>
+          <option value="">Any</option><option value="field_verified">Has field-verified points</option><option value="reviewed">Reviewed</option><option value="custom">Added by techs</option></select></label>
       </div>
     </div>
     {d.loading ? <p className="mut">{d.loading}</p> :
@@ -137,7 +137,7 @@ function DeviceDetail({ dev }: { dev: LibDevice }) {
     <div className="grid2">
       <div className="panel"><h3>Setup notes</h3>{dev.setup.length ? <ul className="small" style={{ paddingLeft: 18, margin: 0 }}>{dev.setup.map((x, i) => <li key={i}>{x}</li>)}</ul> : <p className="mut small">None recorded.</p>}</div>
       <div className="panel"><h3>Status</h3>
-        <p className="small"><StatusBadge s={dev.status} /> {dev.sheet_status}{dev.custom && dev.created_at ? `, added ${dev.created_at.slice(0, 10)}` : ''}</p>
+        <p className="small"><StatusBadge s={dev.status} />{dev.custom && dev.created_at ? ` Added on site ${dev.created_at.slice(0, 10)}` : ''}</p>
         <p className="tiny mut">Word-order evidence: {dev.word_order.evidence}</p>
         {dev.custom && d.isLead && dev.review_state !== 'approved' && <button className="btn sm" onClick={async () => { await d.saveDevice({ ...dev, status: 'reviewed', review_state: 'approved' }); toast('Device approved') }}>Approve for the shared library</button>}
         {dev.custom && d.isLead && <button className="btn sm ghost" style={{ marginLeft: 8 }} onClick={async () => { await d.deleteDevice(dev.id); go('library') }}>Delete device</button>}

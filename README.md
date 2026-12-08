@@ -17,7 +17,7 @@ scripts/       export_engine_cases.py: fixtures that keep the TS engine equal to
 shared/        engine_cases.json (generated)
 frontend/      React + Vite app (TS engine port, pages, export, document intake), served at /app/
 site/          the public website (static + live demos using the app's engine), served at /
-fixtures/      the source documents used in tests
+library/       base.json: the device library, cleaned for publication (the app's starting point)
 ```
 
 ## Backend
@@ -25,13 +25,14 @@ fixtures/      the source documents used in tests
 ```bash
 cd backend && pip install -r requirements.txt
 python -m pytest -q
-python -m pointforge.library.seed               # rebuilds frontend/public/data/library.json
+python -m pointforge.library.build              # library/base.json + library_updates/ -> frontend/public/data/library.json
 uvicorn pointforge.api:app --reload
 ```
 
 ## Frontend
 
 ```bash
+python -m pointforge.library.build      # from backend/: run once before the app or website
 python scripts/export_engine_cases.py   # after any engine change
 cd frontend && npm install
 npx vitest run                          # parity + pipeline tests
@@ -48,3 +49,7 @@ cd site && npm install
 npm run dev      # facts are recomputed from frontend/public/data/library.json on every build
 npm run build
 ```
+
+## Company documents
+
+The company Modbus documents the library was built from are private and are not in this repository. `library/base.json` is the library made from them, with source details removed. To rebuild it, put the documents in `fixtures/` and `docs/` (both are git-ignored) and run `python -m pointforge.library.seed` from `backend/`.

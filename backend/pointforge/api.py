@@ -14,15 +14,14 @@ from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 
 from .domain import address, conventions, diagnose as dg, schedule
-from .library.seed import ROOT, build_library
+from .library.build import OUT, build
 
 app = FastAPI(title="PointForge API", version="0.3.0")
 
 
 @lru_cache(maxsize=1)
 def library() -> dict[str, dict]:
-    path = ROOT / "frontend" / "public" / "data" / "library.json"
-    lib = json.loads(path.read_text()) if path.exists() else build_library()
+    lib = json.loads(OUT.read_text()) if OUT.exists() else build()
     return {d["id"]: d for d in lib["devices"]}
 
 

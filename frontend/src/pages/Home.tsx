@@ -35,7 +35,7 @@ export default function Home() {
   return <>
     <section className="panel" style={{ borderTop: '6px solid var(--brick)' }}>
       <h1>Modbus points schedules for WebCTRL, ready to type into EIKON</h1>
-      <p className="mut" style={{ maxWidth: 760 }}>Pick devices from the company library (or add one from its Modbus documentation), set the unit IDs, and get
+      <p className="mut" style={{ maxWidth: 760 }}>Pick devices from the library (or add one from the manufacturer's register map), set the unit IDs, and get
         checked ALC addresses with ref and display names. Every address is built and parsed back before you see it.</p>
       <form className="row" style={{ marginTop: 14 }} onSubmit={e => { e.preventDefault(); create() }}>
         <label className="f" style={{ flex: '1 1 280px' }}>Site name for a new job
@@ -72,11 +72,11 @@ export default function Home() {
       <div className="panel"><h3>How the addresses are made</h3>
         <p className="small">Library points are stored as table, register offset and data type. The ALC string
           (<code>modbus://Uint/40104/4</code>, <code>mtcpip://Float/43000/255/10.1.2.3</code>) is generated for your port and unit ID, then parsed back and compared.
-          Syntax errors can't reach the schedule; what's left to prove is the device documentation, which the probe points check on site.</p></div>
+          Syntax errors can't reach the schedule; what's left to prove is the device's register map, which the probe points check on site.</p></div>
       <div className="panel"><h3>Status of library devices</h3>
         <p className="small"><span className="b fv">Field verified</span> value confirmed in WebCTRL on a live site.{' '}
-          <span className="b rv">Reviewed</span> company site sheet, corrected.{' '}
-          <span className="b dr">Draft</span> researched from vendor documents, not yet tested. Verify the probe points on your job and the library learns.</p></div>
+          <span className="b rv">Reviewed</span> checked by an engineer, corrected where needed.{' '}
+          <span className="b dr">Draft</span> built from the manufacturer's register map, not yet tested on site. Verify the probe points on your job and the library learns.</p></div>
     </section>
     {del && <Confirm text={`Delete the job "${del.site || del.name}"? This can't be undone.`} onNo={() => setDel(null)} onYes={() => { d.deleteJob(del.id); setDel(null) }} />}
   </>

@@ -167,14 +167,14 @@
 <section class="band alt" id="library">
   <div class="head">
     <h2>{{devices}} devices already done, and honest about how sure we are</h2>
-    <p>The library starts from the company's own Modbus documentation: validated, with known errors corrected. That's {{points}} points from {{makers}} manufacturers. Every point carries a status, so you know what has been proven on a real site and what hasn't yet.</p>
+    <p>That's {{points}} points from {{makers}} manufacturers, ready to schedule. Every point carries a status, so you know what has been proven on a real site and what hasn't yet.</p>
   </div>
   <div class="lib">
     <div class="ladder" aria-label="Point status">
-      <div class="rung"><span class="num">{{s_draft}}</span><span class="lbl"><b>Draft</b>From the documentation, checked by rule. Confirm with a probe point on site.</span></div>
-      <div class="rung"><span class="num">{{s_reviewed}}</span><span class="lbl"><b>Reviewed</b>From company site sheets that have been reviewed.</span></div>
+      <div class="rung"><span class="num">{{s_draft}}</span><span class="lbl"><b>Draft</b>Built from the manufacturer's register map and checked by rule. Confirm with a probe point on site.</span></div>
+      <div class="rung"><span class="num">{{s_reviewed}}</span><span class="lbl"><b>Reviewed</b>Checked by an engineer and corrected where needed.</span></div>
       <div class="rung top"><span class="num">{{s_fv}}</span><span class="lbl"><b>Field verified</b>Read correctly on a live site. This number grows every time a technician presses "Reads right".</span></div>
-      <p class="tiny">{{blocked}} points are blocked: the documentation was wrong in a way that can't be corrected safely without a site check.</p>
+      <p class="tiny">{{blocked}} points are blocked: they can't be addressed safely until they're checked on site.</p>
     </div>
     <div class="cats">
       <h3>By type</h3>

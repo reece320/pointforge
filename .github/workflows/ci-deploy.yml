@@ -30,9 +30,9 @@ jobs:
           pip install -r requirements.txt
           python -m pytest -q
 
-      - name: Rebuild the device library (seed + library_updates/)
+      - name: Build the device library (library/base.json + library_updates/)
         working-directory: backend
-        run: python -m pointforge.library.seed
+        run: python -m pointforge.library.build
 
       - name: Check the TypeScript engine fixtures are current
         run: |

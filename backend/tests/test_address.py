@@ -68,6 +68,8 @@ def test_round_trip_every_library_point(lib):
             n += 1
     assert n == 5637
 
+@pytest.mark.skipif(not (DOCS / "modbus_register_points_validated.csv").exists(),
+                    reason="company register (private) not in this checkout")
 def test_register_csv_golden():
     """Every supplied address in the register canonicalises to the validated CSV (where not corrected)."""
     rows = list(csv.DictReader(open(DOCS / "modbus_register_points_validated.csv")))

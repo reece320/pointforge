@@ -7,7 +7,7 @@ import { CopyBtn } from '../ui/kit'
 export default function Tools() {
   return <>
     <h1>Address tools</h1>
-    <p className="mut">Check addresses from an old sheet, convert a manufacturer's register number, or work out why a value reads wrong.</p>
+    <p className="mut">Check an address, convert a manufacturer's register number, or work out why a value reads wrong.</p>
     <Checker /><Converter /><QuickDiag />
   </>
 }
