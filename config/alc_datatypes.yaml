@@ -1,0 +1,35 @@
+# ALC Modbus address grammar and keyword table.
+# Authoritative description: docs/ALC_MODBUS_ADDRESSING.md. Both address engines
+# (backend/pointforge/domain/address.py and frontend/src/engine/address.ts) read this file.
+version: 1
+prefixes:
+  modbus:  {transport: rtu, note: "Serial port (proven on site)"}
+  modbus1: {transport: rtu, note: "Serial port S1 (drv_fwex controllers; confirm on your controller)"}
+  modbus2: {transport: rtu, note: "Serial port S2 (drv_fwex controllers; confirm on your controller)"}
+  mtcpip:  {transport: tcp, note: "Modbus TCP; last field is IPv4 or IP Index Table number"}
+keywords:
+  # canonical: output spelling. dtype: canonical data type. regs: registers used. tables: allowed tables.
+  uint:   {canonical: Uint,   dtype: uint16,  regs: 1, tables: [input_register, holding_register]}
+  sint:   {canonical: Sint,   dtype: int16,   regs: 1, tables: [input_register, holding_register]}
+  uint32: {canonical: Uint32, dtype: uint32,  regs: 2, tables: [input_register, holding_register]}
+  sint32: {canonical: Sint32, dtype: int32,   regs: 2, tables: [input_register, holding_register]}
+  float:  {canonical: Float,  dtype: float32, regs: 2, tables: [input_register, holding_register]}
+  bit:    {canonical: BIT,    dtype: bit,     regs: 1, tables: [input_register, holding_register], bits: [0, 15], note: "BIT0 = least significant bit; BIT00 accepted on import"}
+  do:     {canonical: Do,     dtype: coil,    regs: 0, tables: [coil]}
+  di:     {canonical: Di,     dtype: discrete, regs: 0, tables: [discrete_input]}
+tables:
+  coil:             {first: 1,      last: 9999,   writable: true,  format: plain}
+  discrete_input:   {first: 10001,  last: 19999,  writable: false, format: plain}
+  input_register:   {prefix: 3, five_digit_max: 9999, six_digit_max: 65535, writable: false}
+  holding_register: {prefix: 4, five_digit_max: 9999, six_digit_max: 65535, writable: true}
+unit_id:
+  rtu: [1, 247]
+  tcp: [0, 255]      # 255 (or 0) = the TCP device itself; 1-247 = serial device behind a gateway
+limits:
+  points_per_controller: 800
+  tcp_connections: 60
+  ref_name_max: 40
+word_order:
+  setting_name: "Reverse FLOAT/32 bit Integer"
+  when_yes: high_first
+  when_no: low_first

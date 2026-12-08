@@ -1,0 +1,19 @@
+# Company standard VSD point set (13 points). Roles are matched to library point names.
+id: vsd
+name: VSD (company standard 13 points)
+type: vsd
+categories: [VSD]
+roles:
+  - {role: control_word,   display: "VSD Control Word", dir: out, match: ["control word", "command word"]}
+  - {role: speed_control,  display: "VSD Speed Control", dir: out, match: ["speed control", "speed ref", "reference", "frequency setpoint", "speed setpoint"]}
+  - {role: current,        display: "VSD Current", dir: in, match: ["current", "amps"]}
+  - {role: energy,         display: "VSD Energy",  dir: in, match: ["energy", "kwh"]}
+  - {role: fault,          display: "VSD Fault",   dir: in, match: ["fault", "tripped", "trip"]}
+  - {role: frequency,      display: "VSD Frequency", dir: in, match: ["output frequency", "frequency"]}
+  - {role: hours,          display: "VSD Hours",   dir: in, match: ["hours", "run time", "running hours"]}
+  - {role: power,          display: "VSD Power",   dir: in, match: ["power"]}
+  - {role: remote_control, display: "VSD Remote Control", dir: in, match: ["remote", "ext ctrl", "fieldbus control"]}
+  - {role: revs,           display: "VSD Revs",    dir: in, match: ["revs", "speed", "rpm"]}
+  - {role: status,         display: "VSD Status",  dir: in, match: ["status", "running", "run"]}
+  - {role: temp,           display: "VSD Temp",    dir: in, match: ["temp"]}
+  - {role: warning,        display: "VSD Warning", dir: in, match: ["warning", "alarm"]}

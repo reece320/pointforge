@@ -1,0 +1,8 @@
+fastapi
+uvicorn
+pydantic>=2
+pyyaml
+openpyxl
+xlrd
+pytest
+httpx

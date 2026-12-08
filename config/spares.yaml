@@ -1,0 +1,5 @@
+# Spares block added to every generated program (PROJECT_SCOPE v0.2 §3.5)
+- {microblock: ANI, count: 3, display: "Spare AI In {i}",  ref: "spare_ai_in_{i}"}
+- {microblock: ANO, count: 2, display: "Spare AO Out {i}", ref: "spare_ao_out_{i}"}
+- {microblock: BNI, count: 1, display: "Spare BI In {i}",  ref: "spare_bi_in_{i}"}
+- {microblock: BNO, count: 1, display: "Spare BO Out {i}", ref: "spare_bo_out_{i}"}

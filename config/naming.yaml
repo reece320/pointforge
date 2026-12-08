@@ -1,0 +1,19 @@
+# Default company naming profile (PROJECT_SCOPE v0.2 §3.4). Editable per company/customer.
+program_ref: "{tag}_{n}_{type}"          # chwp_1_vsd
+program_display: "{TAG} {n} {TYPE} Data" # CHWP 1 VSD Data
+point_ref_suffix: {in: "_in", out: "_out"}
+point_display_suffix: {in: " In", out: " Out"}
+ref_max: 40
+abbreviations:            # whole-word replacements applied to ref names only
+  temperature: temp
+  current: amps
+  frequency: freq
+  setpoint: sp
+  leaving: lvg
+  entering: ent
+  chilled: chw
+  condenser: cond
+  pressure: press
+  energy: kwh
+  status: status
+  command: cmd
