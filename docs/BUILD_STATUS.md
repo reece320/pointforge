@@ -4,7 +4,7 @@
 
 ## What runs today
 
-**Build 2 adds the installable app.** The same code now runs as an offline web app hosted from GitHub through Cloudflare Pages (see `docs/DEPLOY.md`). There, jobs are saved on each device. Library updates travel as an updates file that a lead commits to `library_updates/`. The claude.ai artifact version still works from the same build.
+**Build 2 adds the installable app.** The same code now runs as an offline web app hosted on GitHub Pages at https://reece320.github.io/pointforge/ (see `docs/DEPLOY.md`). There, jobs are saved on each device. Library updates travel as an updates file that a lead commits to `library_updates/`. The claude.ai artifact version still works from the same build.
 
 
 The app runs in the browser as a private claude.ai artifact. The address engine, validation, schedule generation and diagnosis all run locally in TypeScript. The Python backend (FastAPI) has the same engine, and both are tested against shared fixtures. Data is stored as follows:
@@ -23,7 +23,7 @@ The app runs in the browser as a private claude.ai artifact. The address engine,
 | M3 | Onsite flow from library | **Done** | Jobs, controllers and ports, cloning with unit IDs counting up, VSD template, pre-flight, setup checklist, entry mode with C/R/D/N/P keys, XLSX/CSV export |
 | M4 | Commissioning & audit | **Partly done** | Probe points, diagnosis helper, offset shift, word-order swap, verification records, as-built XLSX. **Network IO report audit (M12) is not built** |
 | M5 | New-device pipeline | **Done (first version)** | PDF/photo/XLSX/CSV intake; AI extraction (text, or page images for scans); paste-a-table route; convention detection with evidence and override; exceptions-first review; drafts saved to the shared library |
-| M6 | Offline & pilot | **Mostly done** | TS engine parity is proven. **Offline installable app done** (tested: loads, builds a schedule and exports with no network). Sign-in is Cloudflare Access. Nameplate photo search is not built |
+| M6 | Offline & pilot | **Mostly done** | TS engine parity is proven. **Offline installable app done** (tested: loads, builds a schedule and exports with no network). No sign-in: the repository and app are public. Nameplate photo search is not built |
 
 ## Tests
 
