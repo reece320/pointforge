@@ -21,7 +21,7 @@ One page that lets a BMS engineer decide, in under a minute, that PointForge und
 Message hierarchy:
 1. *Accuracy by construction.* The address is built from what the document means, not copied from what it says.
 2. *Built for the plant room.* Entry mode, copy keys, offline, probe points.
-3. *A library that gets better.* 198 devices today, every point labelled with how sure we are.
+3. *A library that gets better.* 203 devices today, every point labelled with how sure we are.
 
 Voice: an experienced commissioning engineer talking to a peer. It's specific and numeric and uses the trade's own words: register, offset, word order, unit ID, microblock, EIKON. It doesn't oversell. Where something is unverified, it says so; the status ladder is shown as it is (5,455 draft points, 173 reviewed, 9 field-verified).
 

@@ -61,7 +61,7 @@ for obs, exp, dt, kw in [(770048000, 11750, "uint32", {}), (diagnose.swap_float(
     diag_cases.append({"observed": obs, "expected": exp, "dtype": dt, "opts": kw, "top": h[0].cause})
 
 lib = {d["id"]: d for d in load_base()["devices"]}
-ach = next(d for d in lib.values() if d["name"] == "ABB ACH550 VSD")
+ach = lib["abb-ach550-vsd"]
 job = schedule.Job(id="j", site="42 Example St", location=["HVAC", "Chillers"],
                    controllers=[schedule.Controller(id="c1", name="OF-1", ports=[schedule.Port(id="s1", name="S1")])],
                    instances=[schedule.Instance(id="i1", device_id=ach["id"], controller_id="c1", port_id="s1", tag="CHWP", n=1,

@@ -21,6 +21,8 @@ export interface LibDevice {
   protocol: string; source: string; status: PointStatus; legacy_site_sheet: boolean; sheet_status: string
   word_order: { value: WordOrder; confidence: 'high' | 'medium' | 'low'; evidence: string }
   setup: string[]; sources: string[]; points: LibPoint[]; default_tcp_unit?: number
+  /** Manufacturer documents: register maps and datasheets, the maker's website, then a search link. */
+  docs?: { label: string; url: string; kind: 'document' | 'website' | 'search' }[]
   // user-added devices
   custom?: boolean; created_by?: string; created_at?: string; review_state?: 'pending' | 'approved'
 }

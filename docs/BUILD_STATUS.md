@@ -11,7 +11,7 @@ The app runs in the browser as a private claude.ai artifact. The address engine,
 
 - **Jobs** are private to each user.
 - **Field verifications, devices added by technicians and change requests** are shared with everyone who uses the app.
-- **The seeded device library** (198 devices, 5,637 points) ships with the app.
+- **The seeded device library** (203 devices, 5,815 points) ships with the app.
 
 ## Milestones
 
@@ -19,7 +19,7 @@ The app runs in the browser as a private claude.ai artifact. The address engine,
 |---|---|---|---|
 | M0 | Foundations | **Done** (no CI yet) | Repository layout, YAML config (`alc_datatypes`, `naming`, `spares`, VSD template), Pydantic models. No CI pipeline or Docker image yet |
 | M1 | Address engine & rules | **Done** | Canonical model, build/parse with round-trip, 8 vendor numbering styles, naming profile, 18 of the 32 validation rules |
-| M2 | Library seed | **Done** | 198 devices (197 register devices plus PM5300), corrections applied, CHWP evidence marks 9 ACH550 points field-verified, 12 points blocked |
+| M2 | Library seed | **Done** | 203 devices (197 register devices plus PM5300), corrections applied, CHWP evidence marks 9 ACH550 points field-verified, 12 points blocked |
 | M3 | Onsite flow from library | **Done** | Jobs, controllers and ports, cloning with unit IDs counting up, VSD template, pre-flight, setup checklist, entry mode with C/R/D/N/P keys, XLSX/CSV export |
 | M4 | Commissioning & audit | **Partly done** | Probe points, diagnosis helper, offset shift, word-order swap, verification records, as-built XLSX. **Network IO report audit (M12) is not built** |
 | M5 | New-device pipeline | **Done (first version)** | PDF/photo/XLSX/CSV intake; AI extraction (text, or page images for scans); paste-a-table route; convention detection with evidence and override; exceptions-first review; drafts saved to the shared library |

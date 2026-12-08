@@ -136,6 +136,12 @@ function DeviceDetail({ dev }: { dev: LibDevice }) {
     </div>
     <div className="grid2">
       <div className="panel"><h3>Setup notes</h3>{dev.setup.length ? <ul className="small" style={{ paddingLeft: 18, margin: 0 }}>{dev.setup.map((x, i) => <li key={i}>{x}</li>)}</ul> : <p className="mut small">None recorded.</p>}</div>
+      <div className="panel"><h3>Datasheet &amp; downloads</h3>
+        {dev.docs?.length ? <ul className="small doclinks">{dev.docs.map(l => <li key={l.url}>
+          <a href={l.url} target="_blank" rel="noopener noreferrer">{l.label}</a>{l.kind === 'search' ? <span className="tiny mut"> (web search)</span> : null}</li>)}</ul>
+          : <p className="mut small">No document link recorded.</p>}
+        <p className="tiny mut">Check the document's revision against the device's firmware before you rely on a register.</p>
+      </div>
       <div className="panel"><h3>Status</h3>
         <p className="small"><StatusBadge s={dev.status} />{dev.custom && dev.created_at ? ` Added on site ${dev.created_at.slice(0, 10)}` : ''}</p>
         <p className="tiny mut">Word-order evidence: {dev.word_order.evidence}</p>

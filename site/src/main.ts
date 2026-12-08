@@ -16,7 +16,7 @@ const esc = (s: string) => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt
   }
   // Real library points (ABB ACH550, Schneider PM5300, Eastron SDM630, Carlo Gavazzi EM24), as their documents print them.
   const EXAMPLES: Example[] = [
-    { tab: 'ABB drive', device: 'ABB ACH550 VSD', point: 'VSD Current', printed: '01.04', docNote: 'Parameter 0104 CURRENT',
+    { tab: 'ABB drive', device: 'ABB ACH550 drive', point: 'VSD Current', printed: '01.04', docNote: 'Parameter 0104 CURRENT',
       style: 'abb_param16', table: null, dtype: 'uint16', unit: 4, note: 'Field-verified on site (CHWP 1). 16-bit, no word order to set.' },
     { tab: 'Schneider meter', device: 'Schneider PM5300', point: 'Current A', printed: '3000', docNote: 'Register 3000, Float32, FC03',
       style: 'register1', table: 'holding_register', dtype: 'float32', unit: 255, tcp: '10.20.1.31', note: 'Modbus TCP, unit 255 (the meter itself). High word first: Reverse FLOAT = Yes.' },

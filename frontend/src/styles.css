@@ -130,3 +130,4 @@ details>summary{cursor:pointer;font-weight:700;min-height:32px}
 /* offline / update bar */
 .pwa-bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:8px max(5vw,16px);background:#171513;color:#e7e4df;font-size:14px}
 .pwa-bar.off{background:#c8371e;color:#fff}
+.doclinks{padding-left:18px;margin:0 0 8px}.doclinks li{margin:2px 0;overflow-wrap:anywhere}
