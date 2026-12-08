@@ -136,10 +136,8 @@ function DeviceDetail({ dev }: { dev: LibDevice }) {
     </div>
     <div className="grid2">
       <div className="panel"><h3>Setup notes</h3>{dev.setup.length ? <ul className="small" style={{ paddingLeft: 18, margin: 0 }}>{dev.setup.map((x, i) => <li key={i}>{x}</li>)}</ul> : <p className="mut small">None recorded.</p>}</div>
-      <div className="panel"><h3>Source and status</h3>
-        <p className="small"><StatusBadge s={dev.status} /> {dev.sheet_status}</p>
-        <p className="small">Source: {dev.source}{dev.custom && dev.created_at ? `, added ${dev.created_at.slice(0, 10)}` : ''}</p>
-        {dev.sources.length > 0 && <ul className="small" style={{ paddingLeft: 18 }}>{dev.sources.map((x, i) => <li key={i}>{x}</li>)}</ul>}
+      <div className="panel"><h3>Status</h3>
+        <p className="small"><StatusBadge s={dev.status} /> {dev.sheet_status}{dev.custom && dev.created_at ? `, added ${dev.created_at.slice(0, 10)}` : ''}</p>
         <p className="tiny mut">Word-order evidence: {dev.word_order.evidence}</p>
         {dev.custom && d.isLead && dev.review_state !== 'approved' && <button className="btn sm" onClick={async () => { await d.saveDevice({ ...dev, status: 'reviewed', review_state: 'approved' }); toast('Device approved') }}>Approve for the shared library</button>}
         {dev.custom && d.isLead && <button className="btn sm ghost" style={{ marginLeft: 8 }} onClick={async () => { await d.deleteDevice(dev.id); go('library') }}>Delete device</button>}

@@ -300,6 +300,27 @@ def apply_updates(lib: dict, files: list[Path]) -> dict:
     return summary
 
 
+def public_copy(lib: dict) -> None:
+    """The app's library.json is served publicly: keep the register data, drop where it came from.
+
+    Removes each device's source document names. Engineering notes, corrections and word-order
+    reasoning stay, because technicians need them on site.
+    """
+    lib.pop("generated_from", None)
+    for d in lib["devices"]:
+        d["source"] = ""
+        d["sources"] = []
+        # setup notes that open by naming the source document: keep only the engineering after it
+        setup = []
+        for line in d.get("setup", []):
+            if line.lower().startswith("source"):
+                parts = re.split(r"\.\s+(?=[A-Z('])", line, maxsplit=1)
+                line = parts[1].strip() if len(parts) > 1 else ""
+            if line:
+                setup.append(line)
+        d["setup"] = setup
+
+
 def main(argv: list[str]) -> None:
     out = Path(argv[1]) if len(argv) > 1 else ROOT / "frontend" / "public" / "data" / "library.json"
     lib = build_library()
@@ -310,6 +331,7 @@ def main(argv: list[str]) -> None:
               + (f", {s['unmatched']} not matched" if s["unmatched"] else ""))
         for c in s["changes"]:
             print(f"  Change request (not applied): {c}")
+    public_copy(lib)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(lib, separators=(",", ":")))
     n = sum(len(d["points"]) for d in lib["devices"])

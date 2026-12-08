@@ -190,12 +190,12 @@ function Review({ rows, ev, transport, fromAI, meta, onBack }: { rows: RawRow[];
   const save = async () => {
     const dev: LibDevice = {
       id: `custom-${(meta.man + '-' + meta.model).toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 60)}-${uid().slice(0, 5)}`,
-      register_id: 'NEW', name: meta.model.trim(), title: `${meta.man.trim()} ${meta.model.trim()}: added from ${meta.sources.join(', ')}`, category: meta.cat.trim() || 'Other',
-      manufacturer: meta.man.trim(), protocol: transport === 'tcp' ? 'Modbus TCP' : 'Modbus RTU', source: meta.sources.join(', '), status: 'draft', legacy_site_sheet: false,
+      register_id: 'NEW', name: meta.model.trim(), title: `${meta.man.trim()} ${meta.model.trim()}`, category: meta.cat.trim() || 'Other',
+      manufacturer: meta.man.trim(), protocol: transport === 'tcp' ? 'Modbus TCP' : 'Modbus RTU', source: '', status: 'draft', legacy_site_sheet: false,
       sheet_status: 'Added by a technician: draft until reviewed', custom: true, created_at: nowIso(), review_state: 'pending',
       word_order: { value: wordOrder, confidence: wo ? 'high' : ev.word_order_statement ? 'medium' : 'low', evidence: ev.word_order_statement ?? (wo ? 'Set by technician' : 'Not stated in the document') },
       setup: [...res.decisions.map(x => `${TABLE_LABEL[x.table]}: ${STYLES[x.decision.style]} (${x.decision.reasons.join('; ')})`), ...(ev.addressing_statements ?? []).map(s => `Document: "${s}"`)],
-      sources: meta.sources, points,
+      sources: [], points,
     }
     try { await d.saveDevice(dev); setSaved(dev); toast('Device saved to the library as a draft') }
     catch { toast('Saving failed: you may not have permission to add devices') }

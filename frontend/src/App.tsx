@@ -7,7 +7,6 @@ import Library from './pages/Library'
 import JobPage from './pages/JobPage'
 import NewDevice from './pages/NewDevice'
 import Tools from './pages/Tools'
-import Scope from './pages/Scope'
 
 export function go(hash: string) { location.hash = hash }
 
@@ -20,7 +19,7 @@ function useHash() {
   return h
 }
 
-const NAV: [string, string][] = [['jobs', 'Jobs'], ['library', 'Device library'], ['add-device', 'Add a device'], ['tools', 'Address tools'], ['scope', 'Project scope']]
+const NAV: [string, string][] = [['jobs', 'Jobs'], ['library', 'Device library'], ['add-device', 'Add a device'], ['tools', 'Address tools']]
 
 function Shell() {
   const h = useHash()
@@ -32,7 +31,6 @@ function Shell() {
   else if (h === 'library') page = <Library />
   else if (h === 'add-device') page = <NewDevice />
   else if (h === 'tools') page = <Tools />
-  else if (h === 'scope') page = <Scope />
   else page = <Home />
   return <>
     <header className="top">
