@@ -61,3 +61,22 @@ Navigation: a slim top bar with four anchors plus *Open the app*, and no hamburg
 - A first-time engineer can say what it does after the hero alone.
 - Most visits continue to `/app/`.
 - Technicians install it on the first visit (watch for "how do I install" questions; there should be none).
+
+## Type scale (website and app)
+
+Schibsted Grotesk 400 / 500 / 700 / 800 and IBM Plex Mono 500, nothing else. The base is a 17 px body with a 1.25 ratio. Line height drops and letter spacing tightens as size grows.
+
+| Role | Size | Weight | Line height | Letter spacing |
+|---|---|---|---|---|
+| Display (site H1) | `clamp(40px, 5.4vw, 64px)` | 800 | 1.02 | −0.025em |
+| Section (site H2, app page title) | `clamp(30px, 3.4vw, 42px)` | 800 | 1.08 | −0.02em |
+| Card title (app H2) | 24 px | 700 | 1.2 | −0.01em |
+| Subhead (H3) | 19 px | 700 | 1.3 | 0 |
+| Lede | 20 px | 400 | 1.5 | −0.005em |
+| Body | 17 px | 400 | 1.6 | 0 |
+| Small | 15 px | 400 | 1.5 | 0 |
+| Label / caption | 13 px | 500 | 1.4 | +0.01em |
+| Button | 16 px | 700 | 1 | +0.005em |
+| Mono | 0.94em of its text | 500 | inherit | 0 (−0.01em at display size) |
+
+Mono is only for literal machine text. Column numbers use `tabular-nums`. Headings use `text-wrap: balance` and paragraphs `text-wrap: pretty`. Form inputs stay at 16 px, so phones don't zoom in when a field is tapped.
