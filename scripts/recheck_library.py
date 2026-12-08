@@ -144,6 +144,30 @@ PAC1600_ENERGY = [("Total active energy import (low 32 bits)", 0x1B20, "kWh"), (
                   ("Total reactive energy import (low 32 bits)", 0x1B28, "kVArh"), ("Total reactive energy export (low 32 bits)", 0x1B2C, "kVArh"),
                   ("Total apparent energy (low 32 bits)", 0x1B30, "kVAh")]
 
+# ------------------------------------------------------------------------------- tier 2, batch 2
+DOCS.update({
+    "temperzone-uc8": [("UC8 Modbus RTU communications (issue 5, software 2.0.9)", "https://tez-aus-east-xperience-staging.azurewebsites.net/getmedia/33845b9a-f195-4089-a9cc-80385e2c18c5/UC8_Modbus_Communications_v5_0218.pdf")],
+    "temperzone-uc7": [("UC7 Modbus RTU communications (v13)", "https://tez-aus-east-xperience-staging.azurewebsites.net/getmedia/95f55cbd-bcf9-4184-9462-ebf902b39f6a/UC7_Modbus_Communications_v13_0516.pdf")],
+    "actronair-icuno-mod": [("ICUNO-MOD installation and commissioning guide (9590-3013)", "https://docs.actronair.com.au/wp-content/uploads/9590-3013-ICUNO-MOD-Installation-and-Comm-Guide.pdf")],
+    "actronair-icamib-mod": [("ICAMIB-MOD installation and commissioning guide (9590-3012)", "https://actronair.com.au/wp-content/uploads/2020/12/9590-3012-ICAMIB-MOD-Installation-and-Comm-Guide.pdf")],
+    "eh-promag-400-w400-modbus": [
+        ("Proline Promag 400 Modbus RS485 description of device parameters (GP01045D)", "https://bdih-download.endress.com/file/005056A5E3831EDC9FD770D7B0E060D2/GP01045DEN_0221-00.pdf"),
+        ("Promag 400 register information Modbus RS485 (SD01379D)", "https://bdih-download.endress.com/files/DLA/0600F01300141ED49CFC03323A2DDCF0/SD01379DEN_0114.pdf")],
+    "wilo-cif-modbus-rtu": [("Wilo Modbus RTU CIF / IF module - functional description and data points", "https://cms.media.wilo.com/cdndoc/wilo181064/1486059/wilo181064.html")],
+    "rosenberg-ba601-ec": [("BA601 Modbus complete instruction guide (V3)", "https://www.rosenberg-gmbh.com/app/uploads/2025/11/BA601-2_V3_Complete-Instruction-Guide.pdf")],
+    "lg-pmbusb00a-modbus-gateway": [("LG gateway leaflet with the PMBUSB00A Modbus memory map", "https://www.lg.com/gr/business/download/airsolution/Gateway_Leaflet[20230321_185543277].pdf")],
+    "vertiv-coolloop-screw-icom3": [("CoolLoop Chiller Screw communication points list (SL-80340 Rev A)", "https://www.vertiv.com/4aad3b/globalassets/shared/80340-coolloop-chiller-screw-communication-rev-a_10-25.pdf")],
+    "aermec-moducontrol-bms": [("Aermec BMS Moducontrol BACnet / Modbus variable list (6205750_03)", "https://aermec.com/download?id=4500")],
+})
+
+ICUNO_ADDR = ("Addressing (confirmed): the ICUNO-MOD guide's troubleshooting says that if register 405 (BMS card software version) "
+              "reads 0 and 406 reads a value, a plus-one offset must be added to every register. So the guide's numbers are wire "
+              "addresses: ALC = 40001 + register (405 -> 40406). All registers are 16-bit holding (U16 / I16).")
+EH_ADDR = ("Addressing (confirmed): GP01045D section 6.1.2 maps register 2007 (mass flow) to Modicon 32007, and the scan-list "
+           "parameter takes 'the register address (1-based)'. So ALC = 40000 + printed register (FC03 and FC04 read the same data).")
+WILO_ADDR = ("Addressing (confirmed): Wilo states 'All register addresses are raw addresses as they are transferred over the trunk' "
+             "and its commissioning check reads input register 700 as 30701. So ALC = 40001 / 30001 + the listed address.")
+
 
 def rebuild(p: dict) -> None:
     cp = CanonicalPoint(p["table"], p["offset"], p["dtype"], p["bit"])
@@ -169,6 +193,20 @@ def confirm(dev: dict, doc: str, updates: dict | None = None, only: set[str] | N
         p["evidence"] = [e for e in p["evidence"] if not e.startswith("Address checked against")] + [line]
         n += 1
     return n
+
+
+def checked(dev: dict, doc: str, why: str = "the document does not say whether its numbers count from 0 or 1") -> int:
+    """Numbers and names match the document, but the 0/1 base is still open: keep 'confirm_offset'."""
+    line = f"Register numbers and names checked against {doc} ({CHECKED}); {why}"
+    for p in dev["points"]:
+        p["evidence"] = [e for e in p["evidence"] if not e.startswith("Register numbers and names checked")] + [line]
+    return len(dev["points"])
+
+
+def set_setup(dev: dict, prefix: str, text: str) -> None:
+    dev["setup"] = [text if s.startswith(prefix) else s for s in dev["setup"]]
+    if text not in dev["setup"]:
+        dev["setup"].append(text)
 
 
 def add_docs(dev: dict) -> None:
@@ -259,6 +297,47 @@ def main() -> None:
     for p in pts:
         line = "Name, unit and format checked against the Siemens 7KT PAC1600 manual 08/2018 (Dec 2026); offset follows Lovato"
         p["evidence"] = [e for e in p["evidence"] if not e.startswith("Name, unit and format checked")] + [line]
+
+    # ---- tier 2, batch 2
+    for i, doc in (("temperzone-uc8", "the Temperzone UC8 Modbus manual"), ("temperzone-uc7", "the Temperzone UC7 Modbus manual"),
+                   ("lg-pmbusb00a-modbus-gateway", "the LG PMBUSB00A memory map"),
+                   ("vertiv-coolloop-screw-icom3", "the Vertiv CoolLoop points list SL-80340"),
+                   ("aermec-moducontrol-bms", "the Aermec Moducontrol variable list 6205750_03"),
+                   ("actronair-icamib-mod", "the ActronAir ICAMIB-MOD guide")):
+        counts[i] = checked(devs[i], doc)
+    d = devs["actronair-icamib-mod"]
+    for p in d["points"]:
+        if p["name"] == "Zone 1 Damper Opening":
+            p["mult"] = "1"
+            p["notes"] = "Reg 5701. The guide gives the unit as 1 % (header '(%)'); if it reads 10x too high, use 0.1."
+    d = devs["rosenberg-ba601-ec"]
+    counts[d["id"]] = checked(d, "the Rosenberg BA601 guide V3",
+                              "the guide prints each register with its hex wire address (41 / 0x29), so ALC = 40001 + register, "
+                              "but its function-code table lists 01/05 (coil functions) for 16-bit registers - confirm FC03/FC06 on site")
+
+    d = devs["actronair-icuno-mod"]
+    counts[d["id"]] = confirm(d, "the ActronAir ICUNO-MOD guide 9590-3013 Ver. 15")
+    set_setup(d, "Addressing", ICUNO_ADDR)
+    for p in d["points"]:
+        p["notes"] = p["notes"].replace(" (wire address assumed = doc number)", "")
+
+    d = devs["eh-promag-400-w400-modbus"]
+    counts[d["id"]] = confirm(d, "E+H GP01045D", only={p["name"] for p in d["points"]} - {"Volume Flow", "Mass Flow", "Diagnostic Number (P53 compat)"})
+    set_setup(d, "Addressing", EH_ADDR)
+
+    d = devs["wilo-cif-modbus-rtu"]
+    for p in d["points"]:
+        if p["name"] == "Setpoint Signal Source" and p["offset"] != 415:
+            p["offset"] = 415
+            p["access"] = "R"
+            p["notes"] = ("Holding 415 (active value). 1 IF-Module (bus), 2 0-10 V, 3 2-10 V, 4 0-20 mA, 5 4-20 mA, 6 internal, "
+                          "7 EXT 1, 8 EXT 2. Corrected Dec 2026: 401 is 'duty point preset'; the writable preset is 404.")
+            rebuild(p)
+        if p["name"] == "Speed (main pump)" and p["dtype"] != "uint16":
+            p["dtype"] = "uint16"
+            rebuild(p)
+    counts[d["id"]] = confirm(d, "the Wilo Modbus RTU data point list")
+    set_setup(d, "Addressing", WILO_ADDR)
 
     for i in DOCS:
         add_docs(devs[i])
