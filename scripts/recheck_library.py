@@ -168,6 +168,27 @@ EH_ADDR = ("Addressing (confirmed): GP01045D section 6.1.2 maps register 2007 (m
 WILO_ADDR = ("Addressing (confirmed): Wilo states 'All register addresses are raw addresses as they are transferred over the trunk' "
              "and its commissioning check reads input register 700 as 30701. So ALC = 40001 / 30001 + the listed address.")
 
+DOCS.update({
+    "optidrive-vsd": [("Invertek AN-ODV-3-038 Optidrive Eco Modbus RTU register map", "https://www.wolfautomation.com/content/invertek-eco-an-odv-3-038-appnote-21.pdf")],
+    "carrier-30rqm-pic6-1": [("Carrier 30RQM PIC6.1 controls, start-up, operation and service (30RQM-1SS)", "https://www.shareddocs.com/hvac/docs/1005/Public/0C/30RQM-1SS.pdf")],
+    "carrier-23xrv-pic6": [("Carrier 23XRV PIC6 start-up, operation and maintenance (23XRV-1T)", "https://www.shareddocs.com/hvac/docs/1005/Public/08/23XRV-1T.pdf")],
+    "edmi-atlas-via-sbs-modbus-duo": [("SBS Modbus Duo quick start guide Rev 3", "https://cdn.shopify.com/s/files/1/0556/0283/9744/files/SBS_Modbus_Duo_-_Quick_Start_Guide_-_Rev_3.pdf")],
+    "aermec-pco5-bms": [("Aermec BMS pCO5 serial protocol (5806600_00)", "https://aermec.com/download?id=5523")],
+    "janitza-umg-509-pro-512-pro": [("Janitza UMG 512 user manual", "https://www.elmark.com.pl/uploaded/materialy/Janitza/Produkty/UMG%20512/Dokumentacja/Janitza-Manual-UMG512-en.pdf")],
+})
+
+OPTI_ADDR = ("Addressing (confirmed): AN-ODV-3-038 numbers holding registers from 1 and notes that some masters treat holding "
+             "register 1 as address 0, so ALC = 40000 + printed register (register 6 -> 40006). FC03 / FC06 only.")
+OPTI = {n: {"access": "R"} for n in ("VSD Current", "VSD Energy", "VSD Fault", "VSD Frequency", "VSD Hours", "VSD Power",
+                                      "VSD Remote Control", "VSD Status")}
+for n in ("Analog Input 1", "Analog Input 2"):
+    OPTI[n] = {"mult": "0.1", "units": "%", "notes": "1000 = 100.0 % (AN-ODV-3-038). Corrected Dec 2026 from 4096 = 100 %."}
+CARRIER_ADDR = ("Addressing (confirmed): the Carrier PIC6 Modbus table gives every register in hex and decimal "
+                "({ex}), so the numbers are wire addresses: ALC = 40001 / 30001 + register.")
+JANITZA_ADDR = ("Addressing (confirmed for the base): the UMG 512 manual's query example reads address 19000 by sending start "
+                "address 0x4A38 (= 19000), so the listed addresses are wire addresses: ALC = 40001 + address. The 190xx "
+                "measured-value list itself comes from Janitza's separate Modbus address list.")
+
 
 def rebuild(p: dict) -> None:
     cp = CanonicalPoint(p["table"], p["offset"], p["dtype"], p["bit"])
@@ -338,6 +359,18 @@ def main() -> None:
             rebuild(p)
     counts[d["id"]] = confirm(d, "the Wilo Modbus RTU data point list")
     set_setup(d, "Addressing", WILO_ADDR)
+
+    # ---- tier 2, batch 3
+    d = devs["optidrive-vsd"]
+    counts[d["id"]] = confirm(d, "the Invertek AN-ODV-3-038 Modbus register map", OPTI)
+    set_setup(d, "Addressing", OPTI_ADDR)
+    for i, doc, ex in (("carrier-30rqm-pic6-1", "the Carrier 30RQM-1SS Modbus table", "0x9C4C = 40012, 0x7530 = 30000"),
+                       ("carrier-23xrv-pic6", "the Carrier 23XRV-1T Modbus table", "0x01EA = 490, 0x003B = 59")):
+        counts[i] = confirm(devs[i], doc)
+        set_setup(devs[i], "Addressing", CARRIER_ADDR.format(ex=ex))
+    counts["edmi-atlas-via-sbs-modbus-duo"] = checked(devs["edmi-atlas-via-sbs-modbus-duo"], "the SBS Modbus Duo quick start guide Rev 3")
+    counts["aermec-pco5-bms"] = checked(devs["aermec-pco5-bms"], "the Aermec BMS pCO5 protocol 5806600_00")
+    set_setup(devs["janitza-umg-509-pro-512-pro"], "Addressing", JANITZA_ADDR)
 
     for i in DOCS:
         add_docs(devs[i])
