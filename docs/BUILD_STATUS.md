@@ -11,7 +11,7 @@ The app runs in the browser as a private claude.ai artifact. The address engine,
 
 - **Jobs** are private to each user.
 - **Field verifications, devices added by technicians and change requests** are shared with everyone who uses the app.
-- **The seeded device library** (203 devices, 5,815 points) ships with the app.
+- **The seeded device library** (203 devices, 5,820 points) ships with the app.
 
 ## Milestones
 

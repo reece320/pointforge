@@ -36,7 +36,7 @@ describe('library', () => {
       const cp = { table: p.table, offset: p.offset, dtype: p.dtype, bit: p.bit }
       roundTrip(cp, 1); roundTrip(cp, 7, 'modbus2'); roundTrip(cp, 255, 'mtcpip', '10.20.30.40'); roundTrip(cp, 3, 'mtcpip', '17'); n++
     }
-    expect(n).toBe(5815)
+    expect(n).toBe(5820)
   })
 })
 

@@ -1,6 +1,6 @@
 def test_counts(lib):
     assert len(lib["devices"]) == 203
-    assert sum(len(d["points"]) for d in lib["devices"]) == 5815
+    assert sum(len(d["points"]) for d in lib["devices"]) == 5820
 
 def find(libmap, name):
     return libmap[name]  # looked up by device id

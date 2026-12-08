@@ -103,6 +103,48 @@ EBM_SETUP = [
 ]
 
 
+# ----------------------------------------------------------------------------------------- tier 2
+DOCS.update({
+    "finder-7m-24-7m-38-meter": [
+        ("7M.24 / 7M.38 user manual (Modbus tables)", "https://cdn.findernet.com/app/uploads/manual7M38_EN.pdf"),
+        ("7M.24 / 7M.38 Modbus communication protocol (third-party copy)", "https://communityarchive.victronenergy.com/storage/attachments/modbus-7m24-7m38-v2-30062021.pdf"),
+    ],
+    "rayleigh-ri-d35-1ph-meter": [
+        ("RI-D35-100-C installation and operation (Modbus register list, page 2)", "https://cdn.shopify.com/s/files/1/0556/0283/9744/files/OP_RI-D35-100-C_OP663-V01.pdf"),
+    ],
+    "dwyer-msx-magnesense": [
+        ("Series MSX instruction manual (BACnet / Modbus)", "https://assets.dwyeromega.com/manuals-do/MSX_Instruction_Manual_(BACnet_Modbus).pdf"),
+    ],
+    "siemens-7kt-pac1600": [
+        ("7KT multimeter PAC1600 manual 08/2018 (section 6.4 Modbus registers)", "https://assets.new.siemens.com/siemens/assets/api/uuid:4669b2cb-315b-469c-b196-b8720b47e30f/manuale-7kt-multimetri-pac1600.pdf"),
+    ],
+})
+
+FINDER_SETUP = [
+    "Comms: RS485 Modbus RTU on 7M.38.8.400.0212 / .0312. Factory address 33 (non-configured meters), 19200 bit/s default (1200-115200). Function 04 for measurements (3xxxx), 03/06/16 for settings (4xxxx).",
+    "Addressing (confirmed): Finder's worked example reads U1 '30107' with start address 0x006B = 107, so the wire address is the number minus 30000 and ALC uses the printed number + 1 (Frequency 32498 -> ALC 32499).",
+    "Word order (confirmed): the T_float example 123.45 = 42F6 E666 is high word first -> ALC 'Reverse FLOAT/32 bit Integer' = Yes.",
+    "Measurements refresh every 1 s; energy counters every 40 ms. 7M.24 (single phase) has no L2/L3 values.",
+]
+
+# RI-D35: register -> (name, units). Read from the rendered table on page 2 of the datasheet.
+RID35 = [("Total Active Energy", "kWh"), ("Import Active Energy", "kWh"), ("Export Active Energy", "kWh"),
+         ("Total Reactive Energy", "kVArh"), ("Import Reactive Energy", "kVArh"), ("Export Reactive Energy", "kVArh"),
+         ("Apparent Energy", "kVAh"), ("Active Power", "kW"), ("Reactive Power", "kVAr"), ("Apparent Power", "kVA"),
+         ("Voltage L-N", "V"), ("Current", "A"), ("Power Factor", ""), ("Frequency", "Hz"),
+         ("Max Demand Active Power", "kW"), ("Max Demand Reactive Power", "kVAr"), ("Max Demand Apparent Power", "kVA")]
+RID35_PAIRING = ("Name-to-address pairing corrected Dec 2026 from the rendered register table (page 2): 30001 Total kWh, 30003 Import kWh, "
+                 "30005 Export kWh, 30007-30011 kvarh, 30013 kVAh, 30015-30019 kW/kvar/kVA, 30021 Voltage, 30023 Current, 30025 PF, "
+                 "30027 Frequency, 30029-30033 max demand. Earlier versions of this entry had 16 of the 17 names on the wrong register.")
+
+PAC1600_ADDR = ("Addressing: the PAC1600 table is the Lovato DMG table (same addresses, units and 2FF0H command register). Lovato states the "
+                "query address = table address - 1, so ALC = 40000 + table address (0002H V L1-N -> 40002). Siemens' own manual does not "
+                "say; confirm with V L1-N on first read (if it reads garbage, try 40003).")
+PAC1600_ENERGY = [("Total active energy import (low 32 bits)", 0x1B20, "kWh"), ("Total active energy export (low 32 bits)", 0x1B24, "kWh"),
+                  ("Total reactive energy import (low 32 bits)", 0x1B28, "kVArh"), ("Total reactive energy export (low 32 bits)", 0x1B2C, "kVArh"),
+                  ("Total apparent energy (low 32 bits)", 0x1B30, "kVAh")]
+
+
 def rebuild(p: dict) -> None:
     cp = CanonicalPoint(p["table"], p["offset"], p["dtype"], p["bit"])
     text = A.build(cp, "XX", prefix="mtcpip" if p["transport"] == "tcp" else "modbus")
@@ -174,6 +216,49 @@ def main() -> None:
 
     d = devs["iem3000-series-schneider-meter"]
     counts[d["id"]] = confirm(d, "Schneider DOCA0005EN-14")
+
+    # ---- tier 2
+    d = devs["finder-7m-24-7m-38-meter"]
+    counts[d["id"]] = confirm(d, "the Finder 7M Modbus table")
+    d["setup"] = FINDER_SETUP
+    d["word_order"] = {"value": "high_first", "confidence": "high", "evidence": FINDER_SETUP[2]}
+
+    d = devs["rayleigh-ri-d35-1ph-meter"]
+    for p, (name, units) in zip(d["points"], RID35):
+        printed = 30001 + p["offset"] - 1
+        p["name"], p["units"] = name, units
+        p["notes"] = (f"Printed {printed} / 0x{p['offset']:02X}. ALC uses the hex column (wire {p['offset']}) -> {printed + 1}; "
+                      f"if reads are garbage try printed {printed}.")
+    d["setup"] = [RID35_PAIRING if s.startswith("Name-to-address pairing") else s for s in d["setup"]]
+    if RID35_PAIRING not in d["setup"]:
+        d["setup"].append(RID35_PAIRING)
+
+    d = devs["dwyer-msx-magnesense"]
+    counts[d["id"]] = confirm(d, "the Dwyer MSX instruction manual")
+    d["setup"] = [("Addressing: the manual numbers registers from 1 (byte-order ranges 1-2000, 2001-4000 ...; 'Coil 1' = zero "
+                   "calibration), so ALC = 30000 / 40000 + the printed start address (Pa float, start 5 -> 30005). Function 04 for the "
+                   "measurement table, 03/06/16 for the configuration table.") if s.startswith("Addressing:") else s for s in d["setup"]]
+
+    d = devs["siemens-7kt-pac1600"]
+    pts = d["points"]
+    if not any(p["name"].startswith("Total active energy import") for p in pts):
+        for p in pts:  # one-time shift to Lovato's 'table address - 1' (idempotent: only before the energy rows exist)
+            p["offset"] -= 1
+            rebuild(p)
+        for name, addr, units in PAC1600_ENERGY:
+            p = dict(pts[0], section="ENERGY", id=f"p{len(pts) + 1}", name=name, offset=addr + 2 - 1, dtype="uint32", mult="0.01", units=units,
+                     notes=(f"Doc address {addr:04X}H, 4-word unsigned long-long in {units}/100. This reads the low 32 bits "
+                            f"(table {addr + 2:04X}H); it rolls over at about 42,949,672 {units}."),
+                     issues=[{"sev": "info", "rule": "V27", "msg": "64-bit source read as 32-bit (low/high half) - check rollover/half"}],
+                     evidence=[], confidence="confirm_offset", status="draft")
+            rebuild(p)
+            pts.append(p)
+    d["setup"] = [PAC1600_ADDR if s.startswith("Addressing:") else s for s in d["setup"]]
+    d["setup"] = [("Energy: counters are 4-word unsigned long-long (kWh/100) at 1B20H (import), 1B24H (export), 1B28H/1B2CH (kvarh), "
+                   "1B30H (kVAh); mapped as their low 32 bits.") if s.startswith("ENERGY") else s for s in d["setup"]]
+    for p in pts:
+        line = "Name, unit and format checked against the Siemens 7KT PAC1600 manual 08/2018 (Dec 2026); offset follows Lovato"
+        p["evidence"] = [e for e in p["evidence"] if not e.startswith("Name, unit and format checked")] + [line]
 
     for i in DOCS:
         add_docs(devs[i])

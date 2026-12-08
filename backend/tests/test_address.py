@@ -66,7 +66,7 @@ def test_round_trip_every_library_point(lib):
             round_trip(cp, 255, "mtcpip", "10.20.30.40")
             round_trip(cp, 3, "mtcpip", "17")
             n += 1
-    assert n == 5815
+    assert n == 5820
 
 @pytest.mark.skipif(not (DOCS / "modbus_register_points_validated.csv").exists(),
                     reason="company register (private) not in this checkout")
